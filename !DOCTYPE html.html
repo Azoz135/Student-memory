@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>ذاكرة الطالب | Student Memory</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* تصميم فخم */
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg,#141E30,#243B55);
+    color: white;
+    scroll-behavior: smooth;
+}
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 30px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.topbar button {
+    padding: 8px 15px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+    background: #00c6ff;
+    color: black;
+}
+.container {
+    max-width: 800px;
+    margin: auto;
+    padding: 50px 20px;
+    text-align: center;
+}
+.card {
+    background: rgba(255,255,255,0.1);
+    padding: 20px;
+    margin: 20px 0;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    transition: 0.3s;
+}
+.card:hover { transform: scale(1.03);}
+#timer { font-size: 70px; margin: 20px 0;}
+.stats { display: flex; justify-content: space-around; flex-wrap: wrap; }
+.stats div { background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin: 10px; min-width: 120px; font-size: 18px;}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+    <h2 id="welcome">مرحباً</h2>
+    <div>
+        <button onclick="toggleLang()">🌐 عربي / EN</button>
+        <button onclick="logout()">تسجيل خروج</button>
+    </div>
+</div>
+
+<div class="container">
+    <h1 id="title">⏱️ المؤقت</h1>
+    <div id="timer">25:00</div>
+    <button onclick="start()" class="btn">▶️ ابدأ</button>
+    <button onclick="pause()" class="btn">⏸️ إيقاف</button>
+    <button onclick="reset()" class="btn">🔄 إعادة</button>
+
+    <div class="stats">
+        <div id="sessions">الجلسات: 0</div>
+        <div id="minutes">الدقائق: 0</div>
+        <div id="points">النقاط: 0</div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+<script>
+/* عرض اسم المستخدم */
+if(localStorage.getItem("user")){
+    let user = localStorage.getItem("user");
+    document.getElementById("welcome").innerText = "مرحباً " + user;
+}
+
+/* تغيير اللغة */
+let lang = "ar";
+function toggleLang(){
+    lang = lang==="ar"?"en":"ar";
+    if(lang==="ar"){
+        document.body.dir = "rtl";
+        title.innerText = "⏱️ المؤقت";
+        document.querySelectorAll(".btn")[0].innerText = "▶️ ابدأ";
+        document.querySelectorAll(".btn")[1].innerText = "⏸️ إيقاف";
+        document.querySelectorAll(".btn")[2].innerText = "🔄 إعادة";
+        document.getElementById("sessions").innerText = "الجلسات: " + sessions;
+        document.getElementById("minutes").innerText = "الدقائق: " + minutes;
+        document.getElementById("points").innerText = "النقاط: " + points;
+        document.getElementById("welcome").innerText = "مرحباً " + localStorage.getItem("user");
+    }else{
+        document.body.dir = "ltr";
+        title.innerText = "⏱️ Timer";
+        document.querySelectorAll(".btn")[0].innerText = "▶️ Start";
+        document.querySelectorAll(".btn")[1].innerText = "⏸️ Pause";
+        document.querySelectorAll(".btn")[2].innerText = "🔄 Reset";
+        document.getElementById("sessions").innerText = "Sessions: " + sessions;
+        document.getElementById("minutes").innerText = "Minutes: " + minutes;
+        document.getElementById("points").innerText = "Points: " + points;
+        document.getElementById("welcome").innerText = "Welcome " + localStorage.getItem("user");
+    }
+}
+
+/* نظام المؤقت والنقاط */
+let time = 1500; // 25 دقيقة
+let timer;
+let running=false;
+let sessions=0;
+let minutes=0;
+let points=0;
+let study=true;
+
+function updateDisplay(){
+    let m = Math.floor(time/60);
+    let s = time%60;
+    document.getElementById("timer").innerText =
+    (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+    document.getElementById("sessions").innerText = (lang==="ar"?"الجلسات: ":"Sessions: ") + sessions;
+    document.getElementById("minutes").innerText = (lang==="ar"?"الدقائق: ":"Minutes: ") + minutes;
+    document.getElementById("points").innerText = (lang==="ar"?"النقاط: ":"Points: ") + points;
+}
+
+function start(){
+    if(running) return;
+    running = true;
+    timer = setInterval(()=>{
+        time--;
+        minutes++;
+        updateDisplay();
+        if(time<=0){
+            clearInterval(timer);
+            running=false;
+            if(study){
+                sessions++;
+                points += 10; // كل 25 دقيقة 10 نقاط
+                time = 300; // 5 دقائق راحة
+                alert(lang==="ar"?"انتهت الجلسة! خذ 5 دقائق راحة 😎":"Session ended! Take 5 min break 😎");
+            }else{
+                alert(lang==="ar"?"انتهت الراحة! ارجع ذاكر 🔥":"Break ended! Back to study 🔥");
+                time = 1500;
+            }
+            study = !study;
+            updateDisplay();
+        }
+    },1000);
+}
+
+function pause(){ clearInterval(timer); running=false; }
+function reset(){ 
+    clearInterval(timer);
+    running=false;
+    time=1500; sessions=0; minutes=0; points=0; study=true;
+    updateDisplay();
+}
+function logout(){ localStorage.clear(); window.location.href="index.html"; }
+
+updateDisplay();
+</script>
+
+</body>
+</html>
